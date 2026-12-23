@@ -19,7 +19,12 @@ extern "C" JNIEXPORT jboolean JNICALL Java_org_port007_launcher_Main_checkEncodi
 #include <SDL3/SDL.h>
 #include <SDL3_net/SDL_net.h>
 #include <toml.hpp>
+#include <vorbis/vorbisfile.h>
 extern "C" JNIEXPORT jboolean JNICALL Java_org_port007_launcher_Main_checkDeps(JNIEnv*,jclass){
+ ogg_sync_state stream{};
+ if(ogg_sync_init(&stream)!=0) return false;
+ ogg_sync_clear(&stream);
+ if(!vorbis_version_string()) return false;
  auto config=toml::parse_str("width = 320");
  if(SDL_GetVersion()<3002000 || NET_Version()<3002000) return false;
  auto* frame=SDL_CreateSurface(static_cast<int>(toml::find<int>(config,"width")),200,SDL_PIXELFORMAT_INDEX8);

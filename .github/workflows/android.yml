@@ -41,6 +41,20 @@ jobs:
           ref: be08ba2be2a964edcdb3d3e3ea8d100abc26f286
           path: deps/toml11
           persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: xiph/ogg
+          ref: e1774cd77f471443541596e09078e78fdc342e4f
+          path: deps/ogg
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: xiph/vorbis
+          ref: 0657aee69dec8508a0011f47f3b69d7538e9d262
+          path: deps/vorbis
+          persist-credentials: false
+      - name: Exclude unused SDL Android sample wrapper
+        run: rm -f deps/SDL/android-project/gradle/wrapper/gradle-wrapper.jar
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
