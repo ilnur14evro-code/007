@@ -68,6 +68,13 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+      - uses: actions/checkout@v4
+        with:
+          repository: FFmpeg/FFmpeg
+          ref: f46e514491172d15bd74b4abb1814cd2f05a763e
+          path: deps/ffmpeg
+          persist-credentials: false
+      - run: bash tools/ffmpeg-android.sh
       - run: gradle :app:assembleDebug
       - uses: actions/upload-artifact@v4
         with:

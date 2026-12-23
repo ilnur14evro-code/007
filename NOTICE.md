@@ -46,3 +46,5 @@ or other trademarks.
 app/vendor/src/settings/text_encoding.{cpp,h}: unmodified upstream Vangers source, GPLv3, revision in upstream.lock. Android JNI integration added 2026-12-23.
 
 libClunk, Netive Media Group, LGPL 2.1 or later. Sources: https://github.com/stalkerg/clunk/tree/b52d1fda2237ef9ec81d09664ad2bb3aadd0de68. Static build via app/CMakeLists.txt. KEMAR data: Bill Gardner and Keith Martin, Copyright 1994 MIT Media Laboratory.
+
+FFmpeg 7.1.3, LGPL 2.1 or later, unmodified: https://github.com/FFmpeg/FFmpeg/tree/f46e514491172d15bd74b4abb1814cd2f05a763e. Build options: tools/ffmpeg-android.sh.
