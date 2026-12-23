@@ -1,0 +1,8 @@
+set(PROJECT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../upstream")
+include_directories("${PROJECT_SOURCE_DIR}/lib/xtool" "${PROJECT_SOURCE_DIR}/lib/xgraph" "${PROJECT_SOURCE_DIR}/lib/xsound" "${FFROOT}/include" "${CLUNK_ROOT}/..")
+add_compile_definitions(ACTINT)
+foreach(part xtool xgraph xsound)
+ add_subdirectory("${PROJECT_SOURCE_DIR}/lib/${part}" "${part}")
+endforeach()
+target_link_libraries(xsound PUBLIC vorbisfile vorbis ogg)
+add_subdirectory("${PROJECT_SOURCE_DIR}/src" game)
