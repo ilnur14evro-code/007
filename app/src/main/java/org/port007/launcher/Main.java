@@ -34,7 +34,13 @@ public final class Main extends Activity {
     finally{runOnUiThread(()->{install.setEnabled(true);pick.setEnabled(true);});}
    });
   });
-  box.addView(install); status=new TextView(this); status.setTextSize(18);
+  box.addView(install);
+  Button play=new Button(this);play.setText("Запустить игру");
+  play.setOnClickListener(v->{
+   if(!new File(getNoBackupFilesDir(),"data/thechain/fostral").isDirectory()){show("Сначала импортируйте папку data");return;}
+   startActivity(new Intent(this,Game.class));
+  });
+  box.addView(play); status=new TextView(this); status.setTextSize(18);
   status.setText("Проверка каталогов игры. Файлы не изменяются.");
   try { System.loadLibrary("port007"); status.append(checkDeps()?"\nSDL3 / NET / TOML: OK":"\nОшибка SDL"); status.append(checkEncoding()?"\nCP866: OK":"\nОшибка CP866"); status.append(checkZlib()?"\nARM64: zlib OK":"\nОшибка zlib"); }
   catch(UnsatisfiedLinkError e){ status.append("\nОшибка JNI: "+e.getMessage()); }

@@ -7,8 +7,8 @@ target_link_libraries(port007 PRIVATE z)
 target_sources(port007 PRIVATE vendor/src/settings/text_encoding.cpp)
 
 set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
-set(SDL_SHARED OFF CACHE BOOL "" FORCE)
-set(SDL_STATIC ON CACHE BOOL "" FORCE)
+set(SDL_SHARED ON CACHE BOOL "" FORCE)
+set(SDL_STATIC OFF CACHE BOOL "" FORCE)
 set(SDL_TEST_LIBRARY OFF CACHE BOOL "" FORCE)
 set(SDLNET_SAMPLES OFF CACHE BOOL "" FORCE)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
@@ -61,3 +61,5 @@ target_link_libraries(port007 PRIVATE "-Wl,--whole-archive" vangers "-Wl,--no-wh
 target_link_options(port007 PRIVATE "-Wl,--no-gc-sections" "-Wl,-Map,${CMAKE_CURRENT_BINARY_DIR}/port007.map")
 
 target_link_options(port007 PRIVATE "-Wl,--exclude-libs,ALL" "-Wl,--no-undefined")
+
+target_sources(port007 PRIVATE launch.cpp)
