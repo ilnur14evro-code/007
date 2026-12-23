@@ -55,6 +55,12 @@ jobs:
           persist-credentials: false
       - name: Exclude unused SDL Android sample wrapper
         run: rm -f deps/SDL/android-project/gradle/wrapper/gradle-wrapper.jar
+      - uses: actions/checkout@v4
+        with:
+          repository: stalkerg/clunk
+          ref: b52d1fda2237ef9ec81d09664ad2bb3aadd0de68
+          path: deps/clunk
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
