@@ -80,6 +80,11 @@ jobs:
         run: |
           archive=$(find app -name libvangers.a -size +0c -print -quit)
           test -n "$archive"
+          linkmap=$(find app -name port007.map -size +0c -print -quit)
+          test -n "$linkmap"
+          for unit in dynamics xgraph xsound; do
+            grep -m1 -F "libvangers.a($unit.cpp.o)" "$linkmap"
+          done
           ar t "$archive" > engine-objects.txt
           grep -F 'dynamics.cpp.o' engine-objects.txt
           grep -F 'xgraph.cpp.o' engine-objects.txt
