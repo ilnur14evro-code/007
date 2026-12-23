@@ -23,6 +23,24 @@ jobs:
           cmp LICENSE upstream/LICENSE
           test -d upstream/data/thechain/fostral
           test -f upstream/CMakeLists.txt
+      - uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL
+          ref: 7f3ae3d57459e59943a4ecfefc8f6277ec6bf540
+          path: deps/SDL
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: libsdl-org/SDL_net
+          ref: 1a84a2a6b9663572f77e2eb5348d42845bac0053
+          path: deps/SDL_net
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: ToruNiina/toml11
+          ref: be08ba2be2a964edcdb3d3e3ea8d100abc26f286
+          path: deps/toml11
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin

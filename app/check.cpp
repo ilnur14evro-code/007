@@ -15,3 +15,16 @@ extern "C" JNIEXPORT jboolean JNICALL Java_org_port007_launcher_Main_checkZlib(J
 extern "C" JNIEXPORT jboolean JNICALL Java_org_port007_launcher_Main_checkEncoding(JNIEnv*,jclass){
  return encoding_ok();
 }
+
+#include <SDL3/SDL.h>
+#include <SDL3_net/SDL_net.h>
+#include <toml.hpp>
+extern "C" JNIEXPORT jboolean JNICALL Java_org_port007_launcher_Main_checkDeps(JNIEnv*,jclass){
+ auto config=toml::parse_str("width = 320");
+ if(SDL_GetVersion()<3002000 || NET_Version()<3002000) return false;
+ auto* frame=SDL_CreateSurface(static_cast<int>(toml::find<int>(config,"width")),200,SDL_PIXELFORMAT_INDEX8);
+ if(!frame) return false;
+ bool ok=frame->pixels && frame->pitch>=320;
+ SDL_DestroySurface(frame);
+ return ok;
+}

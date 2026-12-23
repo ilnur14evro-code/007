@@ -10,6 +10,7 @@ import android.widget.*;
 import java.util.*;
 import java.util.concurrent.*;
 public final class Main extends Activity {
+ static native boolean checkDeps();
  static native boolean checkEncoding();
  static native boolean checkZlib();
  final ExecutorService worker=Executors.newSingleThreadExecutor();
@@ -22,7 +23,7 @@ public final class Main extends Activity {
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),1));
   box.addView(pick); status=new TextView(this); status.setTextSize(18);
   status.setText("Проверка каталогов игры. Файлы не изменяются.");
-  try { System.loadLibrary("port007"); status.append(checkEncoding()?"\nCP866: OK":"\nОшибка CP866"); status.append(checkZlib()?"\nARM64: zlib OK":"\nОшибка zlib"); }
+  try { System.loadLibrary("port007"); status.append(checkDeps()?"\nSDL3 / NET / TOML: OK":"\nОшибка SDL"); status.append(checkEncoding()?"\nCP866: OK":"\nОшибка CP866"); status.append(checkZlib()?"\nARM64: zlib OK":"\nОшибка zlib"); }
   catch(UnsatisfiedLinkError e){ status.append("\nОшибка JNI: "+e.getMessage()); }
   box.addView(status); ScrollView scroll=new ScrollView(this); scroll.addView(box); setContentView(scroll);
   String saved=getPreferences(0).getString("tree",null);
