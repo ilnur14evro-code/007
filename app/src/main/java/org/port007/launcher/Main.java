@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package org.port007.launcher;
 import android.app.*;
+import java.io.*;
+import java.nio.file.Files;
 import android.content.*;
 import android.database.Cursor;
 import android.net.Uri;
@@ -21,7 +23,18 @@ public final class Main extends Activity {
   Button pick=new Button(this); pick.setText("Выбрать папку data");
   pick.setOnClickListener(v->startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT_TREE)
     .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION|Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION),1));
-  box.addView(pick); status=new TextView(this); status.setTextSize(18);
+  box.addView(pick);
+  Button install=new Button(this); install.setText("Импортировать data в приложение");
+  install.setOnClickListener(v->{
+   String src=getPreferences(0).getString("tree",null);
+   if(src==null){show("Сначала выберите папку data");return;}
+   install.setEnabled(false);pick.setEnabled(false);
+   worker.execute(()->{
+    try{installData(Uri.parse(src));}catch(Exception e){show("Ошибка импорта: "+e.getMessage());}
+    finally{runOnUiThread(()->{install.setEnabled(true);pick.setEnabled(true);});}
+   });
+  });
+  box.addView(install); status=new TextView(this); status.setTextSize(18);
   status.setText("Проверка каталогов игры. Файлы не изменяются.");
   try { System.loadLibrary("port007"); status.append(checkDeps()?"\nSDL3 / NET / TOML: OK":"\nОшибка SDL"); status.append(checkEncoding()?"\nCP866: OK":"\nОшибка CP866"); status.append(checkZlib()?"\nARM64: zlib OK":"\nОшибка zlib"); }
   catch(UnsatisfiedLinkError e){ status.append("\nОшибка JNI: "+e.getMessage()); }
@@ -54,6 +67,62 @@ public final class Main extends Activity {
     show("Найдены каталоги: "+String.join(", ",worlds.keySet())+"\nСодержимое карт не проверено.");
    }catch(Exception e){show("Проверка не пройдена: "+e.getMessage());}
   });
+ }
+ int count;
+ long bytes;
+ final byte[] buf=new byte[131072];
+ synchronized static void erase(File path)throws IOException{
+  if(path.isDirectory()&&!Files.isSymbolicLink(path.toPath())){
+   File[] items=path.listFiles();
+   if(items==null)throw new IOException("Не удалось прочитать каталог");
+   for(File item:items)erase(item);
+  }
+  Files.deleteIfExists(path.toPath());
+ }
+ void installData(Uri tree)throws IOException{
+  synchronized(Main.class){
+   File root=getNoBackupFilesDir(), temp=new File(root,"incoming"), live=new File(root,"data");
+   if(live.exists())throw new IOException("data уже установлена. Перезапись отключена.");
+   erase(temp);
+   Files.createDirectory(temp.toPath());
+   count=0;bytes=0;show("Копирование игровых ресурсов…");
+   try{
+    copyTree(tree,DocumentsContract.getTreeDocumentId(tree),temp,0);
+    File world=new File(temp,"thechain/fostral");
+    try(java.util.stream.Stream<java.nio.file.Path> paths=Files.walk(world.toPath())){
+     if(!paths.anyMatch(x->x.toFile().isFile()&&x.toFile().length()>0))throw new IOException("Фострал пуст");
+    }
+    Files.move(temp.toPath(),live.toPath(),java.nio.file.StandardCopyOption.ATOMIC_MOVE);
+    show("Импорт завершён: "+count+" файлов, "+bytes/1048576+" МиБ. Полнота ресурсов не проверена.");
+   }finally{erase(temp);}
+  }
+ }
+ void copyTree(Uri tree,String id,File dir,int depth)throws IOException{
+  if(depth>32)throw new IOException("Слишком глубокая вложенность");
+  Uri children=DocumentsContract.buildChildDocumentsUriUsingTree(tree,id);
+  try(Cursor c=getContentResolver().query(children,new String[]{"_display_name","document_id","mime_type","_size"},null,null,null)){
+   if(c==null||c.getExtras().getBoolean(DocumentsContract.EXTRA_LOADING))throw new IOException("Дождитесь загрузки каталога");
+   while(c.moveToNext()){
+    String name=c.getString(0);
+    if(name==null||name.isEmpty()||name.equals(".")||name.equals("..")||name.contains("/")||name.indexOf(92)>=0)throw new IOException("Недопустимое имя файла");
+    if(depth==0&&name.equalsIgnoreCase("thechain")||depth==1&&name.equalsIgnoreCase("fostral"))name=name.toLowerCase(Locale.ROOT);
+    File target=new File(dir,name);
+    if(DocumentsContract.Document.MIME_TYPE_DIR.equals(c.getString(2))){
+     Files.createDirectory(target.toPath());copyTree(tree,c.getString(1),target,depth+1);continue;
+    }
+    Uri file=DocumentsContract.buildDocumentUriUsingTree(tree,c.getString(1));
+    try(InputStream in=getContentResolver().openInputStream(file);OutputStream out=Files.newOutputStream(target.toPath(),java.nio.file.StandardOpenOption.CREATE_NEW)){
+     if(in==null)throw new IOException(name);
+     for(int n;(n=in.read(buf))!=-1;){
+      if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+      if(dir.getUsableSpace()<67108864L+n)throw new IOException("Недостаточно места");
+      out.write(buf,0,n);bytes+=n;
+     }
+    }
+    if(!c.isNull(3)&&c.getLong(3)>=0&&target.length()!=c.getLong(3))throw new IOException("Неполный файл: "+name);
+    if(++count%50==0)show("Скопировано файлов: "+count+", "+bytes/1048576+" МиБ");
+   }
+  }
  }
  void show(String s){runOnUiThread(()->status.setText(s));}
  protected void onDestroy(){worker.shutdownNow();super.onDestroy();}
