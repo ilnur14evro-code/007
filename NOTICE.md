@@ -42,3 +42,5 @@ not covered by `CC-BY-SA-4.0`.
 
 The licenses in this repository do not grant rights to Vangers names, logos,
 or other trademarks.
+
+app/vendor/src/settings/text_encoding.{cpp,h}: unmodified upstream Vangers source, GPLv3, revision in upstream.lock. Android JNI integration added 2026-12-23.

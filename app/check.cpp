@@ -10,3 +10,8 @@ extern "C" JNIEXPORT jboolean JNICALL Java_org_port007_launcher_Main_checkZlib(J
  return compress(compressed.data(),&n,src.data(),src.size())==Z_OK &&
  uncompress(dst.data(),&m,compressed.data(),n)==Z_OK && m==src.size() && src==dst;
 }
+
+#include "encoding_check.h"
+extern "C" JNIEXPORT jboolean JNICALL Java_org_port007_launcher_Main_checkEncoding(JNIEnv*,jclass){
+ return encoding_ok();
+}

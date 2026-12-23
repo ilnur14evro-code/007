@@ -15,6 +15,11 @@ jobs:
           ref: ${{ steps.lock.outputs.rev }}
           path: upstream
       - run: |
+          for ext in cpp h; do cmp app/vendor/src/settings/text_encoding.$ext upstream/src/settings/text_encoding.$ext; done
+          echo '#include "encoding_check.h"' > /tmp/test007.cpp
+          echo 'int main(){return encoding_ok()?0:1;}' >> /tmp/test007.cpp
+          g++ -std=c++17 -Iapp /tmp/test007.cpp app/vendor/src/settings/text_encoding.cpp -o /tmp/test007
+          /tmp/test007
           cmp LICENSE upstream/LICENSE
           test -d upstream/data/thechain/fostral
           test -f upstream/CMakeLists.txt
