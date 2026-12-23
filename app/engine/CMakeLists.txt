@@ -1,5 +1,5 @@
 foreach(lib avcodec avformat avutil swscale swresample)
- include_directories(SYSTEM "${FFROOT}/include/lib${lib}")
+ add_compile_options("SHELL:-idirafter ${FFROOT}/include/lib${lib}")
 endforeach()
 set(PROJECT_SOURCE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../../upstream")
 include_directories("${PROJECT_SOURCE_DIR}/lib/xtool" "${PROJECT_SOURCE_DIR}/lib/xgraph" "${PROJECT_SOURCE_DIR}/lib/xsound" "${FFROOT}/include" "${CLUNK_ROOT}/..")
